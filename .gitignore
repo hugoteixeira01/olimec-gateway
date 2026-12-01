@@ -6,5 +6,5 @@ poc/*.db-wal
 poc/*.db-shm
 *.png
 *.md
-docs/
+docs/*.html
 firmware/
