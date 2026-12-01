@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OLIMEC — Farid T1 PLUS Telematics POC</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
+      --accent: #0369a1;
+      --btn: #0284c7;
+    }
+    * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 24px 28px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.45;
+    }
+    .container { max-width: 1360px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 1.6rem; font-weight: 700; letter-spacing: -0.01em; }
+    .sub { color: var(--muted); font-size: 0.95rem; margin-top: 4px; }
+    .pills { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+    }
+    .pill.ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+    .pill.err { background: var(--err-bg); border-color: var(--err); color: var(--err); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+      gap: 20px;
+    }
+    @media (max-width: 560px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+    .card h2 {
+      margin: 0 0 14px 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 1rem;
+    }
+    .kv:last-child { border-bottom: none; }
+    .kv span:first-child { color: var(--muted); font-weight: 500; }
+    .val { font-weight: 700; font-size: 1.05rem; font-variant-numeric: tabular-nums; color: var(--text); }
+    .val.ok { color: var(--ok); }
+    .val.warn { color: var(--warn); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    button {
+      cursor: pointer;
+      background: var(--btn);
+      color: #ffffff;
+      border: 1.5px solid transparent;
+      border-radius: 8px;
+      padding: 9px 15px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: transform 0.05s ease, opacity 0.15s ease;
+    }
+    button:hover { opacity: 0.9; }
+    button:active { transform: translateY(1px); }
+    button.secondary { background: #e2e8f0; color: var(--text); border-color: #cbd5e1; }
+    button.warning { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+    button.warning.toggled { background: var(--warn); color: #ffffff; }
+    button.danger { background: var(--err); color: #ffffff; }
+    button.danger.toggled { outline: 3px solid #7f1d1d; outline-offset: 1px; }
+    button.active { outline: 3px solid #0f172a; outline-offset: 1px; }
+    .sim-group { margin-top: 12px; }
+    .sim-label { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 6px; }
+    #cmdStatus {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    #cmdStatus.ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+    #cmdStatus.err { background: var(--err-bg); border-color: var(--err); color: var(--err); }
+    .alarm-badge {
+      display: inline-block;
+      padding: 5px 11px;
+      margin: 3px 4px 3px 0;
+      border-radius: 6px;
+      background: var(--err-bg);
+      color: var(--err);
+      border: 1px solid var(--err);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .log {
+      max-height: 260px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      background: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .log-item {
+      padding: 6px 0;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .log-item:last-child { border-bottom: none; }
+    .tier-tag {
+      display: inline-block;
+      min-width: 78px;
+      text-align: center;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+    .tier-tag.EVENT { background: var(--warn-bg); color: var(--warn); }
+    .tier-tag.PERIODIC { background: #e0f2fe; color: #0369a1; }
+    .tier-tag.STATIC { background: #ede9fe; color: #5b21b6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>OLIMEC — Farid T1 PLUS Industria 4.0 Telematics POC</h1>
+        <div class="sub">CAN1 (250 kbit/s, 200 ms) • Edge 3-Tier Filter • SQLite Store-and-Forward • Safety-Gated 0x7A Control</div>
+      </div>
+      <div class="pills">
+        <select id="truckSelect" class="pill" style="display:none;" onchange="onTruckChange()"></select>
+        <span id="pillBus" class="pill">BUS: --</span>
+        <span id="pillCan" class="pill">CAN1: --</span>
+        <span id="pillWd" class="pill">0x7A WATCHDOG: --</span>
+        <span id="pillCloud" class="pill">CLOUD: --</span>
+        <span id="pillQueue" class="pill">SQLITE QUEUE: 0</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Unit &amp; Counters (0x64–0x66, 0x80–0x83)</h2>
+        <div class="kv"><span>Equipment Serial</span><span id="serial" class="val">--</span></div>
+        <div class="kv"><span>SW Release</span><span id="sw" class="val">--</span></div>
+        <div class="kv"><span>PTO Work Hours (0x64)</span><span id="pto" class="val">0</span></div>
+        <div class="kv"><span>Bin Lifter Cycles (0x64)</span><span id="lifter" class="val">0</span></div>
+        <div class="kv"><span>Compaction Cycles (0x65)</span><span id="compaction" class="val">0</span></div>
+        <div class="kv"><span>Discharge Cycles (0x66)</span><span id="discharge" class="val">0</span></div>
+        <div class="kv"><span>CAN Frames Decoded</span><span id="rx" class="val">0</span></div>
+      </div>
+
+      <div class="card">
+        <h2>Hydraulics &amp; Chassis (0x66, 0x67, 0x82)</h2>
+        <div class="kv"><span>Hydraulic Oil Temp</span><span id="oilTemp" class="val">-- °C</span></div>
+        <div class="kv"><span>Compactor Pressure</span><span id="pressure" class="val">-- bar</span></div>
+        <div class="kv"><span>Engine RPM</span><span id="rpm" class="val">--</span></div>
+        <div class="kv"><span>Vehicle Speed</span><span id="speed" class="val">-- km/h</span></div>
+        <div class="kv"><span>Compaction Idle</span><span id="compIdle" class="val">--</span></div>
+        <div class="kv"><span>Active Waste Type (0x67 B2)</span><span id="waste" class="val">--</span></div>
+      </div>
+
+      <div class="card">
+        <h2>Remote Control (0x7A → 0x67 Closed-Loop)</h2>
+        <div class="sub">Safety-gated: blocked if E-stop active, compaction running, lifter moving, or truck moving.</div>
+        <div class="btn-row" id="wasteButtons">
+          <button data-waste="MIXED_WASTE" onclick="sendWaste('MIXED_WASTE')">Mixed Waste</button>
+          <button data-waste="GLASS" onclick="sendWaste('GLASS')">Glass</button>
+          <button data-waste="ORGANIC" onclick="sendWaste('ORGANIC')">Organic</button>
+          <button data-waste="PLASTIC" onclick="sendWaste('PLASTIC')">Plastic</button>
+          <button data-waste="PAPER" onclick="sendWaste('PAPER')">Paper</button>
+        </div>
+        <div id="cmdStatus">Ready.</div>
+
+        <h2 style="margin-top: 22px;">Demo &amp; Fault Simulation</h2>
+        <div class="sim-group">
+          <div class="sim-label">Normal Operations</div>
+          <div class="btn-row" style="margin-top: 0;">
+            <button class="secondary" onclick="triggerCycle('compaction')">+ Compaction Cycle</button>
+            <button class="secondary" onclick="triggerCycle('discharge')">+ Discharge Cycle</button>
+          </div>
+        </div>
+        <div class="sim-group">
+          <div class="sim-label">Fault &amp; Outage Tests</div>
+          <div class="btn-row" style="margin-top: 0;">
+            <button id="btnEstop" class="danger" onclick="toggleFault('emergency_line_pressed')">Toggle E-Stop</button>
+            <button id="btnTemp" class="warning" onclick="toggleFault('hydraulic_oil_temp_high')">Toggle High Oil Temp</button>
+            <button id="btnDrive" class="warning" onclick="toggleDriving()">Simulate Driving (25 km/h)</button>
+            <button id="btnCloud" class="warning" onclick="toggleCloud()">Simulate Cellular Outage</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Active Alarms &amp; Cloud Event Log</h2>
+        <div id="alarms" style="margin-bottom: 12px;"><span class="sub">No active alarms.</span></div>
+        <div class="log" id="cloudLog"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let latestState = {};
+    let selectedSerial = null;
+    const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+
+    ws.onmessage = (ev) => {
+      const msg = JSON.parse(ev.data);
+      if (msg.type === 'state') {
+        if (selectedSerial && msg.data.selected_serial !== selectedSerial) {
+          fetch(`/api/status?serial=${encodeURIComponent(selectedSerial)}`)
+            .then(r => r.json())
+            .then(renderState)
+            .catch(() => {});
+        } else {
+          renderState(msg.data);
+        }
+      }
+    };
+
+    function onTruckChange() {
+      const sel = document.getElementById('truckSelect');
+      selectedSerial = sel.value || null;
+      if (selectedSerial) {
+        fetch(`/api/status?serial=${encodeURIComponent(selectedSerial)}`)
+          .then(r => r.json())
+          .then(renderState);
+      }
+    }
+
+    function renderState(s) {
+      latestState = s;
+      const sel = document.getElementById('truckSelect');
+      if (s.trucks && s.trucks.length > 1) {
+        sel.style.display = 'inline-block';
+        const cur = selectedSerial || s.selected_serial;
+        sel.innerHTML = s.trucks.map(t => `<option value="${t}" ${t === cur ? 'selected' : ''}>TRUCK: ${t}</option>`).join('');
+      } else {
+        sel.style.display = 'none';
+      }
+
+      document.getElementById('pillBus').textContent = `BUS: ${s.interface} (${s.channel})${s.listen_only ? ' [LISTEN-ONLY]' : ''}`;
+      const canEl = document.getElementById('pillCan');
+      canEl.textContent = `CAN1: ${s.can_link_ok ? 'ACTIVE' : 'SILENT'}`;
+      canEl.className = `pill ${s.can_link_ok ? 'ok' : 'err'}`;
+
+      const wd = document.getElementById('pillWd');
+      wd.textContent = `0x7A WATCHDOG: ${s.watchdog_healthy ? 'OK' : 'TIMEOUT'}`;
+      wd.className = `pill ${s.watchdog_healthy ? 'ok' : 'err'}`;
+
+      const cl = document.getElementById('pillCloud');
+      cl.textContent = `CLOUD: ${s.cloud_online ? 'ONLINE' : 'OFFLINE'}`;
+      cl.className = `pill ${s.cloud_online ? 'ok' : 'err'}`;
+
+      document.getElementById('pillQueue').textContent = `SQLITE QUEUE: ${s.queue_pending} (${s.events_delivered} sent)`;
+      const btnCloud = document.getElementById('btnCloud');
+      btnCloud.textContent = s.cloud_online ? 'Simulate Cellular Outage' : 'Restore Cloud Link';
+      btnCloud.classList.toggle('toggled', !s.cloud_online);
+
+      const flags = s.flags || {};
+      document.getElementById('btnEstop').classList.toggle('toggled', !!flags.emergency_line_pressed);
+      document.getElementById('btnTemp').classList.toggle('toggled', !!flags.hydraulic_oil_temp_high);
+
+      const isDriving = (s.vehicle_speed_kmh || 0) > 0;
+      const btnDrive = document.getElementById('btnDrive');
+      btnDrive.textContent = isDriving ? 'Stop Vehicle (0 km/h)' : 'Simulate Driving (25 km/h)';
+      btnDrive.classList.toggle('toggled', isDriving);
+
+      document.getElementById('serial').textContent = s.equipment_serial || '--';
+      document.getElementById('sw').textContent = s.sw_release || '--';
+      document.getElementById('pto').textContent = s.pto_work_hours;
+      document.getElementById('lifter').textContent = s.bin_lifter_cycles;
+      document.getElementById('compaction').textContent = s.compaction_cycles;
+      document.getElementById('discharge').textContent = s.discharge_cycles;
+      document.getElementById('rx').textContent = s.frames_rx;
+
+      document.getElementById('oilTemp').textContent = `${s.hydraulic_oil_temp_c} °C`;
+      document.getElementById('pressure').textContent = `${s.compactor_pressure_bar} bar`;
+      document.getElementById('rpm').textContent = s.engine_rpm;
+      document.getElementById('speed').textContent = `${s.vehicle_speed_kmh} km/h`;
+
+      const compEl = document.getElementById('compIdle');
+      compEl.textContent = s.flags.compaction_idle ? 'IDLE' : 'ACTIVE';
+      compEl.className = `val ${s.flags.compaction_idle ? 'ok' : 'warn'}`;
+
+      document.getElementById('waste').textContent = s.waste_type;
+      document.querySelectorAll('#wasteButtons button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.waste === s.waste_type);
+      });
+
+      const alarmsDiv = document.getElementById('alarms');
+      if (s.alarms && s.alarms.length > 0) {
+        alarmsDiv.innerHTML = s.alarms.map(a => `<span class="alarm-badge">${a}</span>`).join('');
+      } else {
+        alarmsDiv.innerHTML = '<span class="sub">No active alarms.</span>';
+      }
+
+      const logDiv = document.getElementById('cloudLog');
+      logDiv.innerHTML = (s.cloud_log || []).slice().reverse().map(e => {
+        const tier = (e.tier || 'INFO').toUpperCase();
+        return `<div class="log-item"><span class="tier-tag ${tier}">${tier}</span><span>waste=<b>${e.payload.waste_type || '-'}</b></span><span>cycles=${e.payload.compaction_cycles ?? '-'}</span><span>alarms=${(e.payload.alarms || []).length}</span></div>`;
+      }).join('');
+    }
+
+    async function sendWaste(waste_type) {
+      const statusEl = document.getElementById('cmdStatus');
+      statusEl.className = '';
+      statusEl.textContent = `Sending 0x7A (${waste_type})...`;
+      const body = { waste_type };
+      if (selectedSerial) body.serial = selectedSerial;
+      const res = await fetch('/api/command/waste', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      const cid = data.cmd_id ? ` [${data.cmd_id}]` : '';
+      statusEl.className = data.status === 'CONFIRMED' ? 'ok' : 'err';
+      statusEl.textContent =
+        `${data.status}${cid}: ${data.requested_waste} (${data.reason}, ${data.latency_ms} ms)`;
+    }
+
+    async function toggleFault(flag) {
+      const current = !!(latestState.flags && latestState.flags[flag]);
+      await fetch('/api/sim/fault', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ flag, active: !current })
+      });
+    }
+
+    async function triggerCycle(kind) {
+      await fetch('/api/sim/cycle', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ kind })
+      });
+    }
+
+    async function toggleCloud() {
+      await fetch('/api/gateway/cloud', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ online: !latestState.cloud_online })
+      });
+    }
+
+    async function toggleDriving() {
+      const isDriving = (latestState.vehicle_speed_kmh || 0) > 0;
+      await fetch('/api/sim/driving', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ active: !isDriving })
+      });
+    }
+  </script>
+</body>
+</html>

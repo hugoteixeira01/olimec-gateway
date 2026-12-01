@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+poc/*.db
+poc/*.db-wal
+poc/*.db-shm
+*.png
+*.md
+docs/
+firmware/
